@@ -16,7 +16,7 @@ integration-test: tests/integration_test.c include/voting_common.h
 	$(CC) $(CFLAGS) tests/integration_test.c $(LDLIBS) -o $@
 
 test: all integration-test
-	./scripts/test.sh
+	sh ./scripts/test.sh
 
 run-server: server
 	./server 8080
