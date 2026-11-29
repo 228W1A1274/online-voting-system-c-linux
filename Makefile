@@ -1,5 +1,5 @@
 CC ?= gcc
-CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -Iinclude -include stdarg.h
+CFLAGS ?= -D_GNU_SOURCE -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -Iinclude -include stdarg.h
 LDLIBS ?= -pthread
 WEB_LIBS ?= -lsqlite3 -lcrypto
 
