@@ -1,3 +1,5 @@
-#!/bin/bash
-set -e
-python3 tests/test_system.py
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+make
+python3 -m unittest discover -s tests -v

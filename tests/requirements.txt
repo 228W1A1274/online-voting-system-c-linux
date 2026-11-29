@@ -1,3 +1,3 @@
-# Python Test Environment
+# Test Environment
 
-No third-party packages are required. Tests use the Python standard library.
+Python tests require Python 3 and use only the standard library. The C server is built with GCC and POSIX threads.
