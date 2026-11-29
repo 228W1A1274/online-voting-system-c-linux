@@ -20,4 +20,15 @@ make test
 
 Commands: `REGISTER <id> <age> <region>`, `AUTH <id> <age> <region>`, `CANDIDATES`, `VOTE <candidate_id>`, `STATUS`, `STATS`, `DASHBOARD`, `REPORT`, `QUIT`.
 
+REGISTER DEMO-ID-001 30 North
+AUTH DEMO-ID-001 30 North
+CANDIDATES
+CANDIDATE ADD C007 North Priya Kumar
+CANDIDATES
+CANDIDATE REMOVE C007
+CANDIDATES
+VOTE C001
+STATUS
+QUIT
+
 The prototype demonstrates Linux TCP sockets, pthread-per-client concurrency, mutex-protected vote state, append-only persistent records, `fsync`, and audit logs. It is not suitable for real elections: it does not verify Aadhaar or other government identity, use TLS, provide ballot secrecy, or deliver high availability, multi-poll administration, or certified tamper-proof audit. Do not enter real voter data.
