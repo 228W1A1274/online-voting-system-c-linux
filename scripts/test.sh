@@ -5,7 +5,10 @@ PORT=${VOTING_TEST_PORT:-18080}
 TMP=$(mktemp -d)
 SERVER_PID=
 cleanup() {
-  if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true; fi
+  if [ -n "$SERVER_PID" ]; then
+    kill "$SERVER_PID" 2>/dev/null || true
+    wait "$SERVER_PID" 2>/dev/null || true
+  fi
   rm -rf "$TMP"
 }
 trap cleanup EXIT INT TERM
@@ -17,18 +20,20 @@ SERVER_PID=$!
 ready=0
 i=0
 while [ "$i" -lt 50 ]; do
-  if ./integration-test >/dev/null 2>&1; then ready=1; break; fi
-  if ! kill -0 "$SERVER_PID" 2>/dev/null; then cat "$TMP/server.err"; exit 1; fi
-  i=$((i + 1)); sleep 0.1
+  if ./integration-test --probe >/dev/null 2>&1; then
+    ready=1
+    break
+  fi
+  if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+    cat "$TMP/server.err"
+    exit 1
+  fi
+  i=$((i + 1))
+  sleep 0.1
 done
-if [ "$ready" -ne 1 ]; then echo "Server did not become ready" >&2; cat "$TMP/server.err"; exit 1; fi
-# The readiness probe itself ran the suite once; run in a fresh server to keep assertions deterministic.
-kill "$SERVER_PID" 2>/dev/null || true
-wait "$SERVER_PID" 2>/dev/null || true
-SERVER_PID=
-rm -rf "$VOTING_DATA_DIR"
-NOW=$(date +%s)
-./server "$PORT" "$((NOW - 5))" "$((NOW + 600))" >"$TMP/server.out" 2>"$TMP/server.err" &
-SERVER_PID=$!
-sleep 0.2
+if [ "$ready" -ne 1 ]; then
+  echo "Server did not become ready on port $PORT" >&2
+  cat "$TMP/server.err"
+  exit 1
+fi
 ./integration-test

@@ -52,13 +52,22 @@ static int command(int fd, const char *text, char *response, size_t cap) {
 
 static void expect(int fd, const char *label, const char *cmd, const char *prefix) {
     char response[RESPONSE_SIZE];
-    if (command(fd, cmd, response, sizeof response) != 0 ||
-        strncmp(response, prefix, strlen(prefix)) != 0) {
+    int rc = command(fd, cmd, response, sizeof response);
+    if (rc != 0 || strncmp(response, prefix, strlen(prefix)) != 0) {
         fprintf(stderr, "FAIL %s: command=%s response=%s\n", label, cmd,
-                command(fd, cmd, response, sizeof response) == 0 ? response : "<connection failed>");
+                rc == 0 ? response : "<connection failed>");
         exit(EXIT_FAILURE);
     }
     printf("PASS %s\n", label);
+}
+
+static int probe_server(void) {
+    char response[RESPONSE_SIZE];
+    int fd = connect_server();
+    if (fd < 0) return 1;
+    int rc = command(fd, "STATUS", response, sizeof response);
+    close(fd);
+    return rc != 0 || strncmp(response, "RESULT", 6) != 0;
 }
 
 #define WORKERS 24
@@ -74,8 +83,9 @@ static void *concurrent_voter(void *arg) {
     return failed ? (void *)1 : NULL;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
     if (getenv("VOTING_TEST_PORT")) port = getenv("VOTING_TEST_PORT");
+    if (argc == 2 && strcmp(argv[1], "--probe") == 0) return probe_server();
 
     int fd = connect_server();
     if (fd < 0) { fprintf(stderr, "Cannot connect to test server\n"); return EXIT_FAILURE; }
