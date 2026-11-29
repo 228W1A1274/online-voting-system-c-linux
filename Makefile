@@ -13,8 +13,10 @@ server: src/server.c include/voting_common.h
 client: src/client.c include/voting_common.h
 	$(CC) $(CFLAGS) src/client.c $(LDLIBS) -o $@
 
-web-server: src/web_server.c
-	$(CC) $(CFLAGS) src/web_server.c $(LDLIBS) $(WEB_LIBS) -o $@
+# Keep the web server in sync with compiler flags and force the required feature
+# declaration even when the environment supplies its own CFLAGS.
+web-server: Makefile src/web_server.c
+	$(CC) $(CFLAGS) -D_GNU_SOURCE src/web_server.c $(LDLIBS) $(WEB_LIBS) -o $@
 
 integration-test: tests/integration_test.c include/voting_common.h
 	$(CC) $(CFLAGS) tests/integration_test.c $(LDLIBS) -o $@
@@ -37,4 +39,4 @@ run-web: web-server
 	./web-server 8080
 
 clean:
-	rm -f server client web-server integration-test
+	rm -f server client web-server integration-test web-server-asan
