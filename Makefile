@@ -1,5 +1,5 @@
 CC ?= gcc
-CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -Iinclude
+CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -Iinclude -include stdarg.h
 LDLIBS ?= -pthread
 
 .PHONY: all clean test run-server run-client
