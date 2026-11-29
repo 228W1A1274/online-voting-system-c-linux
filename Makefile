@@ -1,22 +1,28 @@
-CC=gcc
-CFLAGS=-std=c11 -Wall -Wextra -O2 -pthread -Iinclude
-LDLIBS=-pthread
+CC ?= gcc
+CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2 -pthread -Iinclude
+LDLIBS ?= -pthread
+
+.PHONY: all clean test run-server run-client
 
 all: server client
 
-server: src/server.c
-	$(CC) $(CFLAGS) src/server.c $(LDLIBS) -o server
+server: src/server.c include/voting_common.h
+	$(CC) $(CFLAGS) src/server.c $(LDLIBS) -o $@
 
-client: src/client.c
-	$(CC) $(CFLAGS) src/client.c $(LDLIBS) -o client
+client: src/client.c include/voting_common.h
+	$(CC) $(CFLAGS) src/client.c $(LDLIBS) -o $@
 
-clean:
-	rm -f server client data/audit.log
+integration-test: tests/integration_test.c include/voting_common.h
+	$(CC) $(CFLAGS) tests/integration_test.c $(LDLIBS) -o $@
 
-run-server:
+test: all integration-test
+	./scripts/test.sh
+
+run-server: server
 	./server 8080
 
-run-client:
+run-client: client
 	./client 127.0.0.1 8080
 
-.PHONY: all clean run-server run-client
+clean:
+	rm -f server client integration-test
