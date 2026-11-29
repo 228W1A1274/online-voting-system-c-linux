@@ -127,8 +127,12 @@ int main(int argc, char **argv) {
 
     fd = connect_server();
     if (fd < 0) return EXIT_FAILURE;
-    expect(fd, "dashboard availability", "DASHBOARD", "RESULT");
     expect(fd, "client-server connectivity", "STATUS", "RESULT");
+    close(fd);
+
+    fd = connect_server();
+    if (fd < 0) return EXIT_FAILURE;
+    expect(fd, "dashboard availability", "DASHBOARD", "RESULT");
     close(fd);
     puts("C integration tests passed");
     return EXIT_SUCCESS;
