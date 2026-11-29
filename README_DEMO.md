@@ -1,34 +1,32 @@
-# HCL presentation demo — web voting prototype
+# HCL demo — C web voting prototype
 
-This adds a browser-based, end-to-end **educational demo** alongside the C/TCP prototype. It uses only Python's standard library and SQLite; no external packages are required.
+The voter application and HTTP server are written in **C**. Python is used only for black-box automated tests. The browser UI and JSON API use SQLite transactions, password hashing (PBKDF2-HMAC-SHA256 via OpenSSL), one-vote-per-poll constraints, poll windows, region matching, admin poll/candidate setup, dashboards, and audit events.
 
-## Run in GitHub Codespaces
+## Build and run in Codespaces
 
-```bash
-python3 web_demo.py
+Dependencies: GCC, pthreads, SQLite development headers/library, and OpenSSL development headers/library.
+
+```sh
+make clean
+make
+export VOTING_ADMIN_TOKEN='set-a-private-demo-token'
+./web-server 8080
 ```
 
-Open the forwarded port **8080** in a browser. `PORT` or `VOTING_PORT` can select another port. The SQLite database is `data/voting_demo.sqlite3` by default; set `VOTING_DB` to use another path. The default poll has six sample candidates and is open for one day after startup/initialization.
+Open the forwarded **8080** port as a browser preview. Database defaults to `data/voting_demo.sqlite3`; set `VOTING_DB` to override. The initial poll is ID 1, with candidates C001–C006 in North/South/East/West, open from initialization for 24 hours. Admin can create polls/candidates from the page. Epoch seconds configure poll times.
 
-The web page supports demo voter registration, login, voting, a live-refreshing dashboard, and admin candidate/poll creation. The JSON endpoints are `/api/register`, `/api/login`, `/api/vote`, `/api/candidates`, `/api/dashboard`, `/api/admin/polls`, and `/api/admin/candidates`.
+For the presentation, use synthetic voter IDs such as `DEMO-ID-0001` and passwords of at least eight characters. The UI supports register, login, cast a ballot, admin poll/candidate creation, and a dashboard refreshed every five seconds. Region comparison ignores case/extra spaces. A voter can vote only for a candidate in their region and once per poll. Results unlock after poll close.
 
-Demo admin token defaults to `demo-admin-change-me`. Set a different one before launch:
+Run the existing C TCP tests plus Python black-box tests (Python is not the application):
 
-```bash
-export VOTING_ADMIN_TOKEN='choose-a-local-demo-token'
-python3 web_demo.py
+```sh
+make test
+# or only the browser/API tests:
+make test-web
 ```
 
-Use synthetic voter IDs only. Registration stores a password hash (PBKDF2-HMAC-SHA256), age, and region. Region matching is case-insensitive, so `WEST` matches `West`. Candidate IDs are not voter IDs. A vote references a candidate ID, and each eligible voter can vote once per poll. Poll window, regional eligibility, candidate counts, turnout, per-region metrics, winner/runner-up (after close), audit events, concurrency counters, and SQLite integrity are represented in the demo.
+## Demo scope and limitations
 
-Run automated tests:
+Identity and age are self-asserted; this is **not Aadhaar or government-ID verification**. The registration API rejects a 12-digit numeric ID and explicitly expects synthetic identifiers. Never enter real identity or voter data. The demo has no TLS, certified ballot secrecy, audited election cryptography, hardened admin deployment, multi-host high availability, or independent security certification. Concurrency and latency tests are small local demonstrations, not scalability guarantees. Do not expose it as a real voting service.
 
-```bash
-python3 scripts/test_demo.py
-```
-
-## What this demo does not certify
-
-Identity is self-asserted; there is no Aadhaar/ID-provider integration. This is not a real election system and is not safe for real voter data or elections. It has no TLS, hardened admin deployment, independent security review, certified ballot secrecy, multi-host high availability, production monitoring, or load-test guarantees. A small local concurrency test is not a scalability certification. The admin token's built-in default is for local demonstration only. Ballots are separated from voter participation records, but this design has not undergone a formal privacy/security audit. Use behind a trusted local Codespace preview only; do not expose it publicly.
-
-The existing C/Linux TCP implementation remains available (`make`, `make test`) and is not replaced by this Python web demo.
+The existing terminal C server/client remain available via `./server` and `./client`; the browser UI is `./web-server`.
