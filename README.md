@@ -1,6 +1,6 @@
 # C/Linux-first voting-system learning project
 
-A C and Linux TCP voting-system demonstration. The core server, client and C integration tests use C, POSIX sockets and pthreads. Python is used only to generate synthetic test voters and automate protocol, persistence and load tests.
+A C and Linux TCP voting-system demonstration. The core server, client and C integration tests use C, POSIX sockets and pthreads. Python 3.9 is used only to generate synthetic test voters and automate protocol, persistence and load tests.
 
 > **Scope:** this is a local learning/demo project, not a real election system. Use synthetic voter data only.
 
@@ -10,7 +10,7 @@ On Ubuntu/Debian Linux, install the build tools and libraries:
 
 ```bash
 sudo apt update
-sudo apt install -y build-essential gcc make python3 libsqlite3-dev libssl-dev openssl
+sudo apt install -y build-essential gcc make python3.9 libsqlite3-dev libssl-dev openssl
 ```
 
 Clone the repository and enter its directory:
@@ -37,13 +37,13 @@ These are the only commands needed for a basic local demo. Use **two terminal wi
 For Red Hat Enterprise Linux 9:
 
 ```bash
-sudo dnf install -y gcc make python3 sqlite-devel openssl-devel
+sudo dnf install -y gcc make python3.9 sqlite-devel openssl-devel
 ```
 
 For Ubuntu:
 
 ```bash
-sudo apt install -y gcc make python3 libsqlite3-dev libssl-dev
+sudo apt install -y gcc make python3.9 libsqlite3-dev libssl-dev
 ```
 
 ### Step 2. Get the project
@@ -120,7 +120,7 @@ After you finish using the client, go back to Terminal 1 and press **Ctrl+C**.
 
 - Start the server first, then start the client. Both commands use port `8080`; do not mix in port `9090` for this quick start.
 - This quick start uses an unencrypted localhost connection for learning only. Do not use it across a network.
-- `make test` is optional and separate from running the demo. It runs the automated checks; use Python 3.8 or newer for the full Python test suite.
+- `make test` is optional and separate from running the demo. It runs the automated checks; use Python 3.9. The Makefile runs the test scripts with `python3.9`.
 - For TLS, admin setup, optional HTTP server, and detailed test instructions, see the sections below.
 
 ## 2. Compile the project
@@ -164,7 +164,7 @@ make test-tls
 For a larger synthetic load test:
 
 ```bash
-python3 tests/load_test.py --voters 5000 --workers 64
+python3.9 tests/load_test.py --voters 5000 --workers 64
 ```
 
 The load script starts its own server, uses a temporary data directory and deletes the synthetic test data when it exits. It does not overwrite your normal demo data.
