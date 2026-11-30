@@ -19,7 +19,7 @@ class CWebDemoTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         sock = socket.socket(); sock.bind(("127.0.0.1", 0)); cls.port = sock.getsockname()[1]; sock.close()
-        env = os.environ.copy(); env["VOTING_DB"] = os.path.join(cls.tmp.name, "test.sqlite3"); env["VOTING_ADMIN_TOKEN"] = "test-admin-secret"
+        env = os.environ.copy(); env["VOTING_DB"] = os.path.join(cls.tmp.name, "test.sqlite3"); env["VOTING_ADMIN_TOKEN"] = "test-admin-secret-0123456789abcdef"
         cls.proc = subprocess.Popen([os.path.join(ROOT,"web-server"),str(cls.port)],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         cls.base = "http://127.0.0.1:%d"%cls.port
         for _ in range(80):
@@ -51,6 +51,13 @@ class CWebDemoTests(unittest.TestCase):
         s,_=self.request("/api/register",{"voter_id":vid,"age":age,"region":region,"password":"demo-password"});self.assertEqual(s,201)
         s,j=self.request("/api/login",{"voter_id":vid,"password":"demo-password"});self.assertEqual(s,200);return j["token"]
 
+    def test_server_refuses_missing_admin_secret(self):
+        sock=socket.socket();sock.bind(("127.0.0.1",0));port=sock.getsockname()[1];sock.close()
+        env=os.environ.copy();env.pop("VOTING_ADMIN_TOKEN",None);env["VOTING_DB"]=os.path.join(self.tmp.name,"no-admin.sqlite3")
+        proc=subprocess.run([os.path.join(ROOT,"web-server"),str(port)],cwd=ROOT,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=5)
+        self.assertEqual(proc.returncode,2)
+        self.assertIn(b"VOTING_ADMIN_TOKEN must be set",proc.stderr)
+
     def test_browser_and_candidate_list(self):
         s,b=self.request("/");self.assertEqual(s,200);self.assertIn(b"HCL Demo",b)
         s,j=self.request("/api/candidates?poll_id=1");self.assertEqual(s,200);self.assertEqual(len(j["candidates"]),6)
@@ -73,15 +80,15 @@ class CWebDemoTests(unittest.TestCase):
     def test_poll_admin_open_close_winner_and_dashboard(self):
         now=int(time.time())
         self.assertEqual(self.request("/api/admin/polls",{"name":"Unauthorized","opens_at":now,"closes_at":now+100})[0],403)
-        s,p=self.request("/api/admin/polls",{"name":"Closed Demo","opens_at":now-120,"closes_at":now-60},admin="test-admin-secret");self.assertEqual(s,201);pid=p["poll_id"]
-        self.assertEqual(self.request("/api/admin/candidates",{"id":"Z1","name":"Winner","region":"North","poll_id":pid},admin="test-admin-secret")[0],201)
-        self.assertEqual(self.request("/api/admin/candidates",{"id":"Z2","name":"Other","region":"North","poll_id":pid},admin="test-admin-secret")[0],201)
+        s,p=self.request("/api/admin/polls",{"name":"Closed Demo","opens_at":now-120,"closes_at":now-60},admin="test-admin-secret-0123456789abcdef");self.assertEqual(s,201);pid=p["poll_id"]
+        self.assertEqual(self.request("/api/admin/candidates",{"id":"Z1","name":"Winner","region":"North","poll_id":pid},admin="test-admin-secret-0123456789abcdef")[0],201)
+        self.assertEqual(self.request("/api/admin/candidates",{"id":"Z2","name":"Other","region":"North","poll_id":pid},admin="test-admin-secret-0123456789abcdef")[0],201)
         token=self.register_login("DEMO-ID-CLOSED")
         self.assertEqual(self.request("/api/vote",{"poll_id":pid,"candidate_id":"Z1"},token)[0],409)
         # A separate poll that is currently open allows ballot/result count testing by shifting poll close via admin-created timestamps.
-        s,op=self.request("/api/admin/polls",{"name":"Open Test","opens_at":now-10,"closes_at":now+600},admin="test-admin-secret");self.assertEqual(s,201);oid=op["poll_id"]
-        self.request("/api/admin/candidates",{"id":"Y1","name":"A Winner","region":"North","poll_id":oid},admin="test-admin-secret")
-        self.request("/api/admin/candidates",{"id":"Y2","name":"B Runner","region":"North","poll_id":oid},admin="test-admin-secret")
+        s,op=self.request("/api/admin/polls",{"name":"Open Test","opens_at":now-10,"closes_at":now+600},admin="test-admin-secret-0123456789abcdef");self.assertEqual(s,201);oid=op["poll_id"]
+        self.request("/api/admin/candidates",{"id":"Y1","name":"A Winner","region":"North","poll_id":oid},admin="test-admin-secret-0123456789abcdef")
+        self.request("/api/admin/candidates",{"id":"Y2","name":"B Runner","region":"North","poll_id":oid},admin="test-admin-secret-0123456789abcdef")
         voters=[self.register_login("DEMO-ID-RESULT-%d"%i) for i in range(3)]
         for t in voters[:2]: self.assertEqual(self.request("/api/vote",{"poll_id":oid,"candidate_id":"Y1"},t)[0],201)
         self.assertEqual(self.request("/api/vote",{"poll_id":oid,"candidate_id":"Y2"},voters[2])[0],201)
@@ -100,8 +107,22 @@ class CWebDemoTests(unittest.TestCase):
     def test_recovery_and_sqlite_integrity(self):
         token=self.register_login("DEMO-ID-NETWORK")
         s,_=self.request("/api/vote",{"poll_id":1,"candidate_id":"C001"},token);self.assertEqual(s,201)
+        # Drop a client connection without an HTTP request; the service must remain available.
         sock=socket.create_connection(("127.0.0.1",self.port));sock.close()
-        s,d=self.request("/api/dashboard?poll_id=1");self.assertEqual(s,200);self.assertGreaterEqual(d["total_votes_cast"],1)
+        s,d=self.request("/api/dashboard?poll_id=1");self.assertEqual(s,200);before=d["total_votes_cast"]
+        # Restart the process against the same SQLite file and prove the durable vote survives.
+        self.proc.terminate()
+        self.proc.wait(timeout=5)
+        env=os.environ.copy();env["VOTING_DB"]=os.path.join(self.tmp.name,"test.sqlite3");env["VOTING_ADMIN_TOKEN"]="test-admin-secret-0123456789abcdef"
+        type(self).proc=subprocess.Popen([os.path.join(ROOT,"web-server"),str(self.port)],cwd=ROOT,env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        for _ in range(80):
+            try:
+                with urllib.request.urlopen(self.base+"/",timeout=.25): break
+            except Exception: time.sleep(.05)
+        else: self.fail("C web server did not restart")
+        login_status,login=self.request("/api/login",{"voter_id":"DEMO-ID-NETWORK","password":"demo-password"});self.assertEqual(login_status,200)
+        self.assertEqual(self.request("/api/vote",{"poll_id":1,"candidate_id":"C001"},login["token"])[0],409)
+        s,d=self.request("/api/dashboard?poll_id=1");self.assertEqual(s,200);self.assertEqual(d["total_votes_cast"],before)
         import sqlite3
         c=sqlite3.connect(os.path.join(self.tmp.name,"test.sqlite3"));self.assertEqual(c.execute("PRAGMA integrity_check").fetchone()[0],"ok")
         self.assertEqual(c.execute("select count(*) from participation where poll_id=1").fetchone()[0],c.execute("select count(*) from ballots where poll_id=1").fetchone()[0]);self.assertGreater(c.execute("select count(*) from audit").fetchone()[0],0);c.close()
