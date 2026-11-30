@@ -1,0 +1,14 @@
+# C Development
+/build/*.o
+/server
+/client
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime logs and durable prototype data
+/data/audit.log
+/data/voters.csv
+/data/votes.csv
