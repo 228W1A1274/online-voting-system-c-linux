@@ -28,66 +28,100 @@ git pull origin main
 
 
 
-## Quick start (easy local demo)
+## Quick start — follow these steps in order
 
-If you only want to build and try the project, use these short commands. You do **not** need to create certificates for this local-only demo.
+These are the only commands needed for a basic local demo. Use **two terminal windows**. Do not create certificates or start the TLS gateway for this local-only test.
 
-### 1. Install the required packages
+### Step 1. Install packages (one time)
+
+For Red Hat Enterprise Linux 9:
 
 ```bash
-sudo apt install gcc make python3 libsqlite3-dev libssl-dev -y
+sudo dnf install -y gcc make python3 sqlite-devel openssl-devel
 ```
 
-### 2. Download the project
+For Ubuntu:
 
 ```bash
-git clone https://github.com/basak-anushka13/online-voting-system-c-linux
+sudo apt install -y gcc make python3 libsqlite3-dev libssl-dev
+```
+
+### Step 2. Get the project
+
+Run these commands only if you have not downloaded the project yet:
+
+```bash
+git clone https://github.com/basak-anushka13/online-voting-system-c-linux.git
 cd online-voting-system-c-linux
 ```
 
-If the project is already on your machine, just enter its folder and run `git pull`.
+If the project folder already exists, just open a terminal in that folder. Do not clone it again.
 
-### 3. Build and test
+### Step 3. Build
+
+Type:
 
 ```bash
 make
-make test
 ```
 
-### 4. Start the server
+Wait until the command finishes and the terminal prompt returns.
 
-Open **Terminal 1** and type:
+### Step 4. Start the server — Terminal 1
+
+In the first terminal, type:
 
 ```bash
 make run-server
 ```
 
-Leave it running.
+Wait for the message:
 
-### 5. Connect the client
+```text
+Voting demo listening on 8080
+```
 
-Open **Terminal 2**, go into the project folder, and type:
+**Leave this terminal open. Do not press Ctrl+C yet.**
+
+### Step 5. Start the client — Terminal 2
+
+Open a second terminal in the same project folder. Type:
 
 ```bash
 make run-client
 ```
 
-You can now enter these example commands in the client, one at a time:
+### Step 6. Try the demo
+
+Type each line separately in the client:
 
 ```text
-REGISTER DEMO001 25 North Demo_Voter DEMO-DEMO001
-CANDIDATES
-VOTE C001 demo001-vote-request-001
-MYVOTE
 STATUS
+DASHBOARD
+CANDIDATES
+REGISTER DEMO001 25 North Demo_Voter DEMO-DEMO001
+MYVOTE
 QUIT
 ```
 
-To stop the server, go back to Terminal 1 and press **Ctrl+C**.
+A successful registration should reply:
 
-**Important:** These two `make run-...` commands use an unencrypted connection on the same computer (localhost) for easy learning. Do not use this shortcut over a network. For a TLS-protected connection, follow the TLS setup in Section 5 below.
+```text
+OK Registered and authenticated
+```
 
----
+The demo verification code is `DEMO-<voter_id>`. It is mock data, not Aadhaar verification or a real OTP.
+
+### Step 7. Stop the server
+
+After you finish using the client, go back to Terminal 1 and press **Ctrl+C**.
+
+### Important notes
+
+- Start the server first, then start the client. Both commands use port `8080`; do not mix in port `9090` for this quick start.
+- This quick start uses an unencrypted localhost connection for learning only. Do not use it across a network.
+- `make test` is optional and separate from running the demo. Some test scripts require a newer Python version than Python 3.6. Do not edit test files manually to get around that.
+- For TLS, admin setup, optional HTTP server, and detailed test instructions, see the sections below.
 
 ## 2. Compile the project
 
