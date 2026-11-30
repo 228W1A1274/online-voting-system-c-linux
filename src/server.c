@@ -725,7 +725,7 @@ static void command(int fd, char *line, int *authenticated, int *auth_index, int
 static void *client_thread(void *arg) {
     Client *c = arg;
     int fd = c->fd;
-    struct timeval timeout = {.tv_sec = 15, .tv_usec = 0};
+    struct timeval timeout = {.tv_sec = 300, .tv_usec = 0};
     (void)setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof timeout);
     (void)setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof timeout);
     char peer_ip[INET6_ADDRSTRLEN];
