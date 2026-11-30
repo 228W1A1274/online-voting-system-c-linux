@@ -4,7 +4,7 @@ LDLIBS ?= -pthread
 WEB_LIBS ?= -lsqlite3 -lcrypto
 TLS_LIBS ?= -lssl -lcrypto
 
-.PHONY: all clean test test-c test-web test-persistence test-load test-protocol test-scenario test-tls run-server run-client run-web
+.PHONY: all clean rebuild test test-c test-web test-persistence test-load test-protocol test-scenario test-tls test-client run-server run-client run-web
 
 all: server client web-server tls-gateway
 
@@ -47,7 +47,10 @@ test-scenario: server
 test-tls: tls-gateway
 	python3 ./tests/tls_gateway_test.py
 
-test: test-c test-web test-persistence test-protocol test-scenario test-load test-tls
+test-client: all
+	python3 ./tests/client_integration_test.py
+
+test: test-c test-web test-persistence test-protocol test-scenario test-load test-tls test-client
 
 run-server: server
 	./server 8080
@@ -57,6 +60,8 @@ run-client: client
 
 run-web: web-server
 	./web-server 8080
+
+rebuild: clean all
 
 clean:
 	rm -f server client web-server tls-gateway integration-test web-server-asan
