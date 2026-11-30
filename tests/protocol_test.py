@@ -41,7 +41,9 @@ def main():
         p=start(port,data,now-5,now+120)
         try:
             with socket.create_connection(("127.0.0.1",port),timeout=3) as s:
-                assert cmd(s,"REGISTER AGE18 18 North Adult DEMO-AGE18").startswith("OK"), "18 is eligible (India voting age is 18)"
+                # Missing separator between region and name must not drop the connection.
+                assert cmd(s,"REGISTER FIX001 25 NorthTest_User DEMO-FIX001").startswith("ERROR"), "malformed registration must be rejected"
+                assert cmd(s,"REGISTER AGE18 18 North Adult DEMO-AGE18").startswith("OK"), "client must remain connected after invalid registration; age 18 is eligible"
                 assert cmd(s,"MYVOTE")=="RESULT participation=NOT_RECORDED"
                 assert cmd(s,"REGISTER WRONGCODE 25 North Adult NOT-THE-CODE").startswith("ERROR")
                 assert cmd(s,"REGISTER HIDDEN 25 North Adult DEMO-HIDDEN injected").startswith("ERROR")
