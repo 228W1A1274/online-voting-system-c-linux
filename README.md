@@ -57,15 +57,15 @@ cd online-voting-system-c-linux
 
 If the project folder already exists, just open a terminal in that folder. Do not clone it again.
 
-### Step 3. Build
+### Step 3. Rebuild the programs
 
-Type:
+Type this command exactly:
 
 ```bash
-make
+make rebuild
 ```
 
-Wait until the command finishes and the terminal prompt returns.
+This removes old compiled programs and builds fresh server and client executables from the current source. Wait until the terminal prompt returns. Do this after every update from GitHub.
 
 ### Step 4. Start the server — Terminal 1
 
@@ -120,7 +120,7 @@ After you finish using the client, go back to Terminal 1 and press **Ctrl+C**.
 
 - Start the server first, then start the client. Both commands use port `8080`; do not mix in port `9090` for this quick start.
 - This quick start uses an unencrypted localhost connection for learning only. Do not use it across a network.
-- `make test` is optional and separate from running the demo. Some test scripts require a newer Python version than Python 3.6. Do not edit test files manually to get around that.
+- `make test` is optional and separate from running the demo. It runs the automated checks; use Python 3.8 or newer for the full Python test suite.
 - For TLS, admin setup, optional HTTP server, and detailed test instructions, see the sections below.
 
 ## 2. Compile the project
