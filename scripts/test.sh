@@ -13,6 +13,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 export VOTING_DATA_DIR="$TMP/data"
+export VOTING_ADMIN_TOKEN="integration-test-admin-token"
 export VOTING_TEST_PORT="$PORT"
 NOW=$(date +%s)
 ./server "$PORT" "$((NOW - 5))" "$((NOW + 600))" >"$TMP/server.out" 2>"$TMP/server.err" &
@@ -37,3 +38,9 @@ if [ "$ready" -ne 1 ]; then
   exit 1
 fi
 ./integration-test
+printf 'STATS\nQUIT\n' | ./client 127.0.0.1 "$PORT" >"$TMP/client.out"
+grep -q 'REGION name=' "$TMP/client.out"
+grep -q 'OK Bye' "$TMP/client.out"
+grep -q 'event=client_connected' "$VOTING_DATA_DIR/audit.log"
+grep -q '127.0.0.1' "$VOTING_DATA_DIR/audit.log"
+grep -q 'event=vote .*detail=accepted' "$VOTING_DATA_DIR/audit.log"
