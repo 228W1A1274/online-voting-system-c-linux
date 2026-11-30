@@ -1,3 +1,0 @@
-# Test Environment
-
-Python tests require Python 3 and use only the standard library. The C server is built with GCC and POSIX threads.
