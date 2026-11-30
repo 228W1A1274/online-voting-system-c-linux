@@ -26,6 +26,69 @@ If you already cloned it, update your local copy:
 git pull origin main
 ```
 
+
+
+## Quick start (easy local demo)
+
+If you only want to build and try the project, use these short commands. You do **not** need to create certificates for this local-only demo.
+
+### 1. Install the required packages
+
+```bash
+sudo apt install gcc make python3 libsqlite3-dev libssl-dev -y
+```
+
+### 2. Download the project
+
+```bash
+git clone https://github.com/basak-anushka13/online-voting-system-c-linux
+cd online-voting-system-c-linux
+```
+
+If the project is already on your machine, just enter its folder and run `git pull`.
+
+### 3. Build and test
+
+```bash
+make
+make test
+```
+
+### 4. Start the server
+
+Open **Terminal 1** and type:
+
+```bash
+make run-server
+```
+
+Leave it running.
+
+### 5. Connect the client
+
+Open **Terminal 2**, go into the project folder, and type:
+
+```bash
+make run-client
+```
+
+You can now enter these example commands in the client, one at a time:
+
+```text
+REGISTER DEMO001 25 North Demo_Voter DEMO-DEMO001
+CANDIDATES
+VOTE C001 demo001-vote-request-001
+MYVOTE
+STATUS
+QUIT
+```
+
+To stop the server, go back to Terminal 1 and press **Ctrl+C**.
+
+**Important:** These two `make run-...` commands use an unencrypted connection on the same computer (localhost) for easy learning. Do not use this shortcut over a network. For a TLS-protected connection, follow the TLS setup in Section 5 below.
+
+---
+
 ## 2. Compile the project
 
 Build the TCP server, TCP client and optional HTTP server:
