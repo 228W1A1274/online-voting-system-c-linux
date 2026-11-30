@@ -36,20 +36,20 @@ test-persistence: server
 	$(PYTHON) ./tests/persistence_test.py
 
 test-protocol: server
-	python3 ./tests/protocol_test.py
+	$(PYTHON) ./tests/protocol_test.py
 
 test-load: server
-	python3 ./tests/load_test.py --voters 1000
+	$(PYTHON) ./tests/load_test.py --voters 1000
 
 # Explicit project acceptance scenario: 70 candidates and 120 synthetic votes.
 test-scenario: server
-	python3 ./tests/load_test.py --voters 120 --workers 16
+	$(PYTHON) ./tests/load_test.py --voters 120 --workers 16
 
 test-tls: tls-gateway
-	python3 ./tests/tls_gateway_test.py
+	$(PYTHON) ./tests/tls_gateway_test.py
 
 test-client: all
-	python3 ./tests/client_integration_test.py
+	$(PYTHON) ./tests/client_integration_test.py
 
 test: test-c test-web test-persistence test-protocol test-scenario test-load test-tls test-client
 
