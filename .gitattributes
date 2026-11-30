@@ -1,3 +1,0 @@
-# Keep language statistics representative of this C/Linux project.
-# Python remains a tiny optional smoke-test helper; the core suite is C.
-tests/smoke.py linguist-vendored
